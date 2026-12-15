@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#060819">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>星光落满枝头 · Merry Christmas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ffc8d5' d='M20 0 25 14 40 15 28 24 32 39 20 30 8 39 12 24 0 15 15 14Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="winter.css">
+  <link rel="preload" href="scene.webp" as="image">
+  <script defer src="particles.js"></script>
+  <script defer src="winter.js"></script>
+  <script defer src="keepsake.js"></script>
+</head>
+<body>
+  <main id="sky" aria-label="星光圣诞树">
+    <div class="lake"></div>
+    <div class="code" aria-hidden="true"><div id="listing"></div></div>
+    <canvas id="night" aria-hidden="true"></canvas>
+    <canvas id="tree" aria-hidden="true"></canvas>
+    <canvas id="jewels" aria-hidden="true"></canvas>
+    <h1><img src="greeting.webp" alt="Merry Christmas"></h1>
+    <button type="button" id="mail" aria-label="圣诞来信，12 月 25 日零点开启" disabled>
+      <svg viewBox="-40 -61 80 98" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="paper" x2=".2" y2="1"><stop stop-color="#fffdf3"/><stop offset=".52" stop-color="#f9ddc5"/><stop offset="1" stop-color="#ffedcf"/></linearGradient>
+          <linearGradient id="flap" x2=".18" y2="1"><stop stop-color="#fff7e3"/><stop offset="1" stop-color="#ffead8"/></linearGradient>
+          <radialGradient id="seal" cx=".32" cy=".27" r=".74"><stop stop-color="#ff776a"/><stop offset=".46" stop-color="#cc2943"/><stop offset=".83" stop-color="#971736"/><stop offset="1" stop-color="#5d112a"/></radialGradient>
+        </defs>
+        <path d="M0 -60V-33 M-3-26 0-34 3-26" stroke="#ffe5a9" stroke-width="1.1"/>
+        <path d="M0-33C-15-49-16-25 0-33C14-49 16-27 0-33L-9-22M0-33 9-22" stroke="#ffd17d" stroke-width="1.8"/>
+        <rect x="-36" y="-24" width="72" height="49" rx="2.5" fill="url(#paper)" stroke="#f8c88b" stroke-width="1.5"/>
+        <path d="M-36 23 -4-2Q0-6 4-2L36 23" fill="url(#flap)" stroke="#dbac84"/>
+        <path d="M-35-22 0 11 35-22" fill="#b97660" opacity=".4"/>
+        <path d="M-35-23Q-1 9 0 7Q2 8 35-23" fill="url(#flap)" stroke="#edc395"/>
+        <path d="M-29-21 0 2 29-21" stroke="#d6a16d" stroke-dasharray="2.5 2" stroke-width=".7"/>
+        <circle cy="5" r="9.8" fill="url(#seal)" stroke="#e07a67"/><circle cy="5" r="7.5" stroke="#ff9b72" stroke-width=".75"/>
+        <path d="M0 9C-10 3-3 -1 0 3C4-1 9 4 0 9" fill="#ffd396"/>
+      </svg>
+    </button>
+    <nav aria-label="播放控制">
+      <button type="button" id="sound" title="播放音乐" aria-label="播放音乐" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></svg>
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button type="button" id="again" title="重播开场" aria-label="重播开场"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 10a8.7 8.7 0 1 1 1.1 6.4M3 4.7v5.6h5.6"/></svg></button>
+      <button type="button" id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    </nav>
+    <div id="notice" role="status"></div>
+  </main>
+  <dialog id="letter" aria-labelledby="recipient">
+    <article>
+      <button id="close" type="button" aria-label="收起信纸"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m-12 0L18 6"/></svg></button>
+      <div class="date">25 &nbsp; DECEMBER &nbsp; 2026</div>
+      <div class="rule" aria-hidden="true">✧</div>
+      <h2 id="recipient"></h2>
+      <div id="prose"></div>
+      <p id="signature"></p>
+      <div class="stamp" aria-hidden="true">❄</div>
+    </article>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,2 @@
+from PIL import Image,ImageFont,ImageDraw
+im=Image.new('RGBA',(3600,750));d=ImageDraw.Draw(im);f=ImageFont.truetype('ImperialScript.ttf',600);d.text((1780,390),'Merry Christmas',font=f,anchor='mm',fill=(255,238,224,255),stroke_width=1); im.crop(im.getbbox()).resize((2150,round(2150*(im.getbbox()[3]-im.getbbox()[1])/(im.getbbox()[2]-im.getbbox()[0]))),Image.Resampling.LANCZOS).save('greeting.webp',lossless=True)
