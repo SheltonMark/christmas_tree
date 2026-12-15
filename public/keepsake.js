@@ -35,70 +35,119 @@ sync();
 addEventListener('online',sync);
 addEventListener('pageshow',e=>{if(e.persisted)sync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+// Start while loading. When the browser requires activation, retry synchronously
+// inside the gesture, before any network wait (especially the letter request).
+const music=$('music'),sound=$('sound');
+// Keep the same controls available when the modal makes the tree inert.
+const letterSound=sound.cloneNode(true);
+letterSound.id='letter-sound';
+$('close').after(letterSound);
+let pausedByUser=false;
+music.volume=.62;
+function soundState(){
+  const on=!music.paused && !music.error;
+  for(const button of [sound,letterSound]){
+    button.setAttribute('aria-pressed',String(on));
+    button.setAttribute('aria-label',button.title=on?'暂停音乐':'播放音乐');
+  }
+}
+function playMusic(manual=false){
+  if(pausedByUser || !music.paused)return;
+  music.play().catch(error=>{
+    soundState();
+    if(manual && error.name!=='AbortError')notice('暂时无法播放音乐，请稍后再试');
+  });
+}
+for(const type of ['playing','pause','error'])music.addEventListener(type,soundState);
+letterSound.onclick=sound.onclick=()=>{
+  pausedByUser=!music.paused;
+  if(pausedByUser)music.pause();
+  else playMusic(true);
+  soundState();
+};
+function unlockMusic(event){
+  if(!sound.contains(event.target) && !letterSound.contains(event.target) && !event.repeat)playMusic();
+}
+for(const type of ['pointerup','touchend','click','keydown']){
+  document.addEventListener(type,unlockMusic,{capture:true,passive:true});
+}
+playMusic();
+
+const page=$('page'),skip=$('skip'),paper=$('paper');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let penTimer,parts=[],line=0,offset=0,follow=true;
+function paragraph(el,text){
+  const written=document.createElement('span'),rest=document.createElement('span');
+  rest.textContent=text;
+  rest.className='unwritten';
+  el.setAttribute('aria-label',text);
+  el.replaceChildren(written,rest);
+  parts.push({el,text,written,rest});
+}
+function finish(){
+  clearTimeout(penTimer);
+  for(const {el,text} of parts){el.textContent=text;el.removeAttribute('aria-label')}
+  parts=[];
+  paper.classList.add('complete');
+  skip.hidden=true;
+}
+function type(){
+  if(!note.open || !parts.length)return;
+  if(document.hidden){penTimer=setTimeout(type,300);return}
+  const {el,text,written,rest}=parts[line];
+  const ch=text[offset++];
+  written.className='writing';
+  written.textContent+=ch;
+  rest.textContent=text.slice(offset);
+  if(follow && page.scrollHeight>page.clientHeight){
+    const bottom=written.getBoundingClientRect().bottom-page.getBoundingClientRect().bottom;
+    if(bottom>-6)page.scrollTop+=Math.ceil(bottom+26);
+  }
+  let delay=/[。！？]/.test(ch)?570:/[，、：]/.test(ch)?350:ch==='\n'?230:/[\x00-\x7f]/.test(ch)?100:175;
+  if(offset===text.length){
+    written.className='';
+    if(++line===parts.length){finish();return}
+    offset=0;
+    delay+=340;
+  }
+  penTimer=setTimeout(type,delay);
+}
+for(const event of ['wheel','touchmove','pointerdown','keydown']){
+  page.addEventListener(event,()=>{follow=false},{passive:true});
+}
+skip.onclick=()=>{finish();page.focus({preventScroll:true});page.scrollTop=0};
+function openLetter(message){
+  parts=[];line=offset=0;follow=true;
+  paper.classList.remove('complete');skip.hidden=false;
+  paragraph($('recipient'),message.recipient);
+  $('prose').replaceChildren();
+  for(const text of message.lines){
+    const p=document.createElement('p');$('prose').append(p);paragraph(p,text);
+  }
+  paragraph($('signature'),message.signature);
+  const box=mail.getBoundingClientRect();
+  note.style.setProperty('--from-x',`${box.left+box.width/2-innerWidth/2}px`);
+  note.style.setProperty('--from-y',`${box.top+box.height/2-innerHeight/2}px`);
+  note.showModal();page.scrollTop=0;
+  $('sky').classList.add('reading');
+  if(reduced.matches)finish();
+  else penTimer=setTimeout(type,2320);
+}
 mail.onclick=async()=>{
   if(reading||mail.disabled||note.open||!$('sky').classList.contains('ready'))return;
   reading=true;
-  try{
-    const message=await get('./letter');
-    $('recipient').textContent=message.recipient;
-    $('signature').textContent=message.signature;
-    const prose=$('prose');prose.replaceChildren();
-    message.lines.forEach((line,i)=>{
-      if(i===0||i===1||i===3)prose.append(document.createElement('p'));
-      else prose.lastChild.append(document.createElement('br'));
-      prose.lastChild.append(line);
-    });
-    note.showModal();
-  }catch{notice('来信还在路上，请稍后再试');sync()}
+  try{openLetter(await get('./letter'))}
+  catch{notice('来信还在路上，请稍后再试');sync()}
   finally{reading=false}
 };
-$('close').onclick=()=>note.close();note.addEventListener('click',e=>{if(e.target===note)note.close()});
-// Hand-scored music box. Schedule on the audio clock so visual frames never set the tempo.
-const sound=$('sound'),AC=window.AudioContext||window.webkitAudioContext;
-sound.hidden=!AC;
-let audio,master,loop,beat=0,next,playing=false;
-const melody=[
- [76,79,81,83,84,83,79,76], [74,79,81,83,86,0,83,79],
- [76,81,84,88,86,84,81,79], [77,76,74,79,71,0,72,74],
- [76,79,81,83,84,88,91,0], [86,83,79,74,76,79,83,0],
- [81,84,88,86,84,81,79,76], [74,76,77,83,84,0,0,0],
- [88,0,86,84,83,79,76,0], [86,0,84,83,81,79,74,0],
- [84,83,81,76,79,76,72,0], [74,79,83,86,88,86,83,79],
- [81,84,88,91,93,0,91,88], [86,83,79,76,74,76,79,0],
- [77,81,84,83,79,76,74,71], [72,0,79,0,84,0,0,0]
-];
-const roots=[48,43,45,41,48,40,41,43,48,43,45,40,41,40,43,48];
-function bell(n,at,amp,length){
-  if(!n)return;
-  for(const [multiple,level,decay] of [[1,1,1],[2.002,.23,.46],[3.01,.1,.22],[4.17,.043,.12]]){
-    const osc=audio.createOscillator(),env=audio.createGain(),end=at+decay*length;
-    osc.frequency.value=440*2**((n-69)/12)*multiple;
-    env.gain.setValueAtTime(.00001,at);env.gain.exponentialRampToValueAtTime(amp*level,at+.014);
-    env.gain.exponentialRampToValueAtTime(.00001,end);
-    osc.connect(env);env.connect(master);osc.onended=()=>{osc.disconnect();env.disconnect()};
-    osc.start(at);osc.stop(end+.01);
-  }
-}
-function schedule(){
- if(next<audio.currentTime)next=audio.currentTime+.04;
- while(next<audio.currentTime+.28){
-  let bar=Math.floor(beat/8)%melody.length,k=beat%8;
-  bell(melody[bar][k],next,k%2?.066:.094,2.5);
-  if(k%2===0)bell(roots[bar]+[0,7,12,7][k/2],next,.052,3.6);
-  beat++;next+=.328;
- }
-}
-function setSound(on){
- playing=on;sound.setAttribute('aria-pressed',String(on));sound.setAttribute('aria-label',sound.title=on?'暂停音乐':'播放音乐');
-}
-sound.onclick=async()=>{
- sound.disabled=true;
- try{
-  if(!audio){audio=new AC();master=audio.createGain();master.gain.value=.72;master.connect(audio.destination);next=audio.currentTime+.04}
-  if(playing){clearInterval(loop);await audio.suspend();setSound(false)}
-  else{await audio.resume();schedule();loop=setInterval(schedule,110);setSound(true)}
- }catch{clearInterval(loop);setSound(false);notice('请再轻触音符播放音乐')}
- finally{sound.disabled=false}
-};
-addEventListener('pagehide',()=>{if(playing){clearInterval(loop);audio.suspend().catch(()=>{});setSound(false)}});
+$('close').onclick=()=>note.close();
+note.addEventListener('click',event=>{if(event.target===note)note.close()});
+note.addEventListener('close',()=>{
+  if(note.open)return;
+  clearTimeout(penTimer);
+  for(const {el} of parts)el.removeAttribute('aria-label');
+  parts=[];
+  $('sky').classList.remove('reading');
+  $('recipient').replaceChildren();$('prose').replaceChildren();$('signature').replaceChildren();
+});
 })();

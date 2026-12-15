@@ -1,0 +1,117 @@
+@font-face{font-family:Ink;src:url(wenkai.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Pen;src:url(caveat.woff2) format('woff2');font-display:swap}
+.reading #mail{opacity:0;transition:none}
+.reading #listing{animation-play-state:paused}
+#letter{
+  position:fixed;inset:0;margin:0;max-height:none;max-width:none;width:100%;height:100%;
+  background:transparent;border:0;overflow:hidden;overscroll-behavior:contain;
+  padding:calc(5vh + env(safe-area-inset-top)) 0 calc(5vh + env(safe-area-inset-bottom));
+  color:#51333b;color-scheme:light;
+}
+#letter[open]{display:flex;align-items:center;justify-content:center}
+#letter::backdrop{
+  background:radial-gradient(ellipse at 50% 50%,#280f30a3,#05051ccc 86%);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:dim .62s both;
+}
+@keyframes dim{from{opacity:0}to{opacity:1}}
+.packet{
+  pointer-events:none;position:absolute;width:min(68vw,370px,73vh);aspect-ratio:20/13;
+  background:linear-gradient(175deg,#b86354,#ea9b79 70%);border-radius:7px;
+  box-shadow:0 0 0 2px #ffedc0,0 0 7px 2px #ffce88,0 0 50px #ff9e60,0 0 100px #ff758372;
+  perspective:950px;
+}
+#letter[open] .packet{animation:deliver 2.35s both}
+@keyframes deliver{
+  0%{transform:translate(var(--from-x),var(--from-y)) scale(.15) rotate(7deg)}
+  28%{transform:translateY(4%) scale(1.04) rotate(-3deg)}
+  39%{transform:none}
+  53%{transform:translateY(16%)}
+  72%{transform:translateY(32%);opacity:1}
+  100%{transform:translateY(114%) scale(.85);opacity:0;visibility:hidden}
+}
+.packet>div,.thread{position:absolute;inset:0;border-radius:inherit}
+.lid{
+  transform-origin:50% 0;z-index:3;
+  background:linear-gradient(160deg,#fffbea,#ffe5cd 60%,#fcbd94);clip-path:polygon(0 0,100% 0,51% 66%,49% 66%);
+}
+.lid:after,.pocket:after{content:'';position:absolute;inset:0;background:#cc985a}
+.lid:after{clip-path:polygon(0 0,50% 60%,100% 0,50% 61%)}
+#letter[open] .lid{animation:unseal .67s .87s ease-in-out both}
+@keyframes unseal{
+  0%,49%{z-index:3} 49%{transform:rotateX(87deg)}
+  50%,100%{z-index:0} 100%{transform:rotateX(179deg)}
+}
+.packet .insert{background:#fff8e8;inset:4% 5%;z-index:1;border:5px solid #fffaeb;box-shadow:inset 0 0 0 1px #cc974b}
+#letter[open] .insert{animation:extract .8s 1.37s cubic-bezier(.55,0,.4,1) both}
+@keyframes extract{0%{transform:none}65%{opacity:1}100%{transform:translateY(-94%) rotate(-2deg);opacity:0}}
+.pocket{
+  z-index:2;overflow:hidden;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);
+  background:linear-gradient(105deg,#fff0d9,#ffdbb7 50%,#ffebcf);
+}
+.pocket:after{clip-path:polygon(0 100%,50% 42%,100% 100%);background:linear-gradient(170deg,#f1c59c,#fff0d7)}
+.packet .wax{
+  inset:58% auto auto 50%;z-index:4;width:21%;aspect-ratio:1;translate:-50% -50%;
+  background:radial-gradient(circle at 35% 20%,#ee6b60,#b0273e 42%,#720e24 65%,#e04a45 72%);
+  border-radius:47% 53% 51% 49% / 54% 48% 52% 46%;box-shadow:0 3px 4px #6f241a91,0 0 0 1px #ffa46a,inset 1px 2px 4px #ffb17e;
+}
+.wax svg{stroke:#ffd391;fill:none;stroke-width:1.7;stroke-linecap:round;filter:drop-shadow(0 2px 1px #57081f)}
+#letter[open] .wax{animation:lift .45s .7s both}
+@keyframes lift{to{transform:scale(1.4) rotate(22deg) translateY(35%);opacity:0}}
+.thread{width:100%;height:100%;fill:none;stroke:#fffedf;stroke-width:3;stroke-dasharray:24 26;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffb23d);z-index:5}
+#letter[open] .thread{animation:trace 1.5s linear both}
+@keyframes trace{0%{stroke-dashoffset:80}75%{opacity:1}100%{stroke-dashoffset:-20;opacity:0}}
+/* Let the text determine the paper height before the first pen stroke. */
+#paper{
+  --margin:clamp(30px,5vw,63px);position:relative;display:flex;flex-direction:column;
+  width:min(86vw,560px);max-height:100%;border-radius:4px;overflow:hidden;
+  background:radial-gradient(ellipse at 5% 8%,#ffdbc27a,transparent 46%),radial-gradient(ellipse at 85% 100%,#f3ae9961,transparent 46%),linear-gradient(120deg,#ffefd9,#fffaf0 55%,#fff4df);
+  box-shadow:0 32px 80px #09011d88,0 0 0 1px #ffefb3,0 0 42px #ffaf7936,inset 0 0 40px #b6784920;
+  isolation:isolate;
+}
+#paper::before,#paper::after{content:'';position:absolute;pointer-events:none;inset:11px;border:1px solid #c6955e88;border-radius:2px}
+#paper::after{inset:15px;border:1px solid #c8976447;border-radius:12px}
+#letter[open] #paper{animation:unfold .72s 1.76s cubic-bezier(.24,.8,.28,1) both}
+@keyframes unfold{
+  0%{transform:translateY(-6%) scale(.53,.29) rotate(-3deg);opacity:0;visibility:hidden}
+  32%{opacity:1;visibility:visible}
+  100%{transform:none;opacity:1;visibility:visible}
+}
+#close,#letter-sound{position:absolute;top:19px;color:#87504c;width:42px;height:42px;border-radius:50%;z-index:2}
+#close{right:19px}#letter-sound{left:19px}
+#close:hover,#letter-sound:hover{background:#ba725319}
+#paper button:focus-visible,#page:focus-visible{outline:1px dotted #913c34;outline-offset:-3px}
+.postmark,.footer{flex:none;text-align:center;color:#a57041}
+.postmark{margin:clamp(26px,4.1vh,44px) 0 clamp(12px,2.5vh,27px);font:11px/1.5 Georgia,serif;letter-spacing:.23em}
+.postmark svg{display:block;margin:0 auto 6px;height:clamp(26px,4.4vh,45px)}
+#page{padding:2px var(--margin) 5px;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9845e77 transparent;touch-action:pan-y}
+#prose{font:clamp(18px,2.45vh,22px)/1.85 Ink,'KaiTi',serif;letter-spacing:.038em;white-space:pre-line;line-break:strict}
+#prose p{margin:0 0 .78em}
+#recipient,#signature{font:clamp(26px,3.55vh,34px)/1.32 Pen,Ink,cursive;color:#902f40;margin:0 0 .56em}
+#signature{text-align:right;margin:.24em 0 0}
+.unwritten{visibility:hidden}
+.writing::after{content:'';position:absolute;display:inline-block;margin:.41em 0 0 .05em;height:1.05em;border-right:1px solid #ba7253;animation:blink .86s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.12}}
+.footer{height:clamp(52px,9vh,88px);display:grid;justify-items:center;align-items:start;padding-top:6px}
+.footer>*{grid-area:1/1}
+#skip{height:38px;min-width:95px;font:15px Ink,'KaiTi',serif;letter-spacing:.14em;color:#89543c;z-index:1}
+#skip:hover{text-decoration:underline;text-underline-offset:.3em}
+.sprig{height:clamp(25px,4.5vh,43px);stroke:#987246;stroke-linecap:round;stroke-width:1.35;fill:none;opacity:0;transition:opacity .6s}
+.sprig circle{fill:#ac3746;stroke:none}.complete .sprig{opacity:1}
+@media(max-width:600px){
+  #letter{padding-block:calc(11vh + env(safe-area-inset-top)) calc(11vh + env(safe-area-inset-bottom))}
+  #paper{--margin:clamp(26px,8.6vw,40px);width:88vw}
+  #prose{font-size:clamp(16px,4.52vw,20px);line-height:1.78;letter-spacing:.01em}
+  #recipient,#signature{font-size:clamp(23px,6.3vw,28px)}
+  #close{top:13px;right:13px}#letter-sound{top:13px;left:13px}
+  .postmark{font-size:10px;letter-spacing:.16em}
+}
+@media(max-height:600px){
+  #letter{padding-block:5vh}
+  .postmark{margin:24px 0 9px}.postmark svg{display:none}
+  .footer{height:54px;padding-top:0}
+  #close{top:11px;right:15px}#letter-sound{top:11px;left:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  #letter[open] .packet{display:none}
+  #letter[open] #paper,#letter::backdrop{animation:none}
+}

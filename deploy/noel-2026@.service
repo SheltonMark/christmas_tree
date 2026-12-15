@@ -1,0 +1,18 @@
+[Unit]
+Description=Noel 2026 greeting card %i
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/noel-letters-2026/%i
+ExecStart=/usr/bin/node /opt/noel-letters-2026/%i/server.mjs
+Restart=on-failure
+RestartSec=4
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+Environment=PORT=%i
+
+[Install]
+WantedBy=multi-user.target

@@ -13,14 +13,14 @@ node server.mjs
 
 浏览器打开 [本地圣诞树](http://127.0.0.1:42525/)。按 Ctrl+C 停止服务。直接打开 `public/index.html` 可预览动画，信封需要连接服务才能解锁。
 
-轻触夜空放烟花，左右拖动旋转树。右上角可控制音乐、重播和全屏，按钮会根据浏览器能力显示。
+轻触夜空放烟花，左右拖动旋转树。右上角可控制音乐、重播和全屏，页面会尝试自动播放钢琴和钟琴器乐改编。若浏览器拦截，首次轻触页面即可启动。信纸左上角也可暂停和继续播放。
 
 ## 修改与验证
 
-- `server.mjs` 保存信件和北京时间 2026 年 12 月 25 日 00:00 的开启时间。重启服务后文件变更才生效。分享时只发页面链接，完整项目含私人信件和线上路径。
+- `letter.json` 保存此版本的信件。`server.mjs` 按北京时间 2026 年 12 月 25 日 00:00 解锁。部署时需要 `server.mjs`、`letter.json` 和 `public/`。重启服务后文件变更才生效。分享时只发页面链接，完整项目含私人信件和线上路径。
 - `public/particles.js` 负责三维粒子、开场动画和 Canvas 降级渲染。
 - `public/winter.js` 绘制烟花、树灯、挂饰和雪景，控制左侧代码滚动和拖动交互。
-- `public/keepsake.js` 控制音乐、校时和拆信。`public/index.html` 与 `public/winter.css` 负责信封、信纸和不同屏幕的布局。
+- `public/keepsake.js` 控制音乐、校时和拆信。`public/index.html`、`public/winter.css` 和 `public/letter.css` 负责信封、信纸和不同屏幕的布局。
 - `deploy/` 存放线上服务的 systemd 单元与 Nginx 路由片段，不含 SSH 登录凭据。
 - `test/card.test.mjs` 在本机随机端口用模拟时钟检查解锁与静态资源。运行 `node --test test/card.test.mjs` 即可，无需修改系统时间。
 
